@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bagas - Form Prastudi JTI</title>
+
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: #111a2b;
+        --muted: #8ea2c0;
+        --text: #eaf2ff;
+        --pri: #4ea1ff;
+        --pri-2: #2563eb;
+        --danger: #ef4444;
+        --ring: 0 0 0 3px color-mix(in oklab, var(--pri) 25%, transparent);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.5 system-ui;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .container {
+        max-width: 1100px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+      .title {
+        font-weight: 800;
+        font-size: clamp(22px, 2.4vw, 28px);
+        margin-bottom: 8px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      input[type="text"],
+      .file-input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #273853;
+        background: #0e1729;
+        color: var(--text);
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn-secondary {
+        background: #17243a;
+        color: #cfe2ff;
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: #fff;
+      }
+      .member {
+        border: 1px solid #223455;
+        border-radius: 12px;
+        padding: 12px;
+        /* margin-bottom: 12px; */
+        background: #0e1626;
+      }
+      .thumb {
+        width: 100px;
+        height: 130px;
+        border: 1px dashed #2a3e60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .trash {
+        background: #300;
+        color: #faa;
+        padding: 4px 6px;
+        border-radius: 6px;
+        margin-top: 8px;
+      }
+
+      /* Grid layout untuk tampilan normal */
+      #members {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      /* Responsive layout untuk layar kecil */
+      @media (max-width: 1024px) {
+        #members {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        #members {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 480px) {
+        #members {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Header untuk tampilan cetak */
+      .print-header {
+        display: none;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .print-title {
+        font-family: "Times New Roman", Times, serif;
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 4px 0;
+      }
+      .print-subtitle {
+        font-size: 16px;
+        margin-bottom: 5px;
+        font-family: "Times New Roman", serif;
+      }
+      .print-info {
+        font-size: 14px;
+        margin-bottom: 15px;
+        font-family: "Times New Roman", serif;
+      }
+      .print-header-line {
+        font-size: 12pt;
+        margin-top: 10px;
+        margin-left: 50px;
+        margin-bottom: 20px;
+        text-align: left;
+        font-family: "Times New Roman", serif;
+      }
+      .print-header-line div {
+        margin: 2px 0;
+      }
+
+      /* Tampilan print */
+      @media print {
+        /* Hanya halaman pertama: dorong #members ke atas */
+        body:first-of-type #members {
+          position: relative;
+          margin-top: -20mm; /* naik ke atas mendekati header */
+          padding-top: 10mm;
+          z-index: 9;
+        }
+
+        body:first-of-type #members::before {
+          content: "";
+          position: absolute;
+          top: -5mm;
+          left: 0;
+          right: 0;
+          height: 0mm; /* tinggi blok putih */
+          background: #fff;
+          z-index: -1;
+        }
+
+        body {
+          font-family: "Times New Roman", serif;
+          font-size: 12pt;
+          color: #000;
+          background: #fff;
+        }
+
+        /* Header tampil hanya di halaman pertama */
+        .print-header {
+          display: block;
+          page-break-after: avoid;
+        }
+
+        .print-header ~ * {
+          page-break-before: auto;
+        }
+
+        @page :first {
+          margin-top: 20mm;
+        }
+
+        @page {
+          margin: 15mm;
+        }
+
+        #members {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0; /* 👉 kolom menempel */
+          background: #fff;
+        }
+
+        .member {
+          border: 1px solid #000;
+          border-radius: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          padding: 8px;
+          height: 240px; /* 👉 lebih besar (dari 200px jadi 240px) */
+          box-sizing: border-box;
+          background: #fff;
+
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        .thumb {
+          width: 110px; /* 👉 agak lebih besar */
+          height: 140px;
+          border: 1px solid #000;
+          margin-bottom: 6px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .member-info {
+          text-align: center;
+          font-size: 12pt;
+          line-height: 1.3;
+          background: #fff;
+          width: 100%;
+        }
+
+        .member-info div {
+          margin: 2px 0;
+        }
+
+        /* Hilangkan tombol/input saat cetak */
+        .actions,
+        .file-input,
+        .trash,
+        .title,
+        .sub,
+        label {
+          display: none !important;
+        }
+
+        input[type="text"] {
+          border: none;
+          background: transparent;
+          color: #000;
+          font-family: "Times New Roman", serif;
+          font-size: 8pt;
+          text-align: center;
+
+          /* Tambahan untuk word break */
+          display: block;
+          white-space: normal;
+          word-break: break-word;
+          overflow-wrap: break-word;
+
+          width: 100%; /* biar wrap-nya sesuai kotak */
+          padding: 0;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="title">💀 Prastudi JTI — Foto & Biodata - bgs</div>
+      <div class="title" style="color: red">AWAS KE REFRESH AWOKAOKWAOK</div>
+      <div class="sub">
+        Isi Nama Lengkap, Nama Kelompok, dan data anggota. Saat print, hanya
+        kolom dan foto yang tercetak.
+      </div>
+
+      <!-- Header untuk cetak (tersembunyi di tampilan normal) -->
+      <div class="print-header">
+        <div class="print-title">TUGAS HARI PERTAMA</div>
+        <div class="print-title">FOTO DAN BIODATA MAHASISWA BARU</div>
+        <div class="print-title">
+          PRASTUDI MAHASISWA BARU JURUSAN TEKNOLOGI INFORMASI
+        </div>
+        <div class="print-title">POLITEKNIK NEGERI MALANG TAHUN 2025</div>
+        <div class="print-header-line">
+          <div>Nama Lengkap : <span id="print-nama-lengkap"></span></div>
+          <div>Nama Kelompok : <span id="print-nama-kelompok"></span></div>
+        </div>
+      </div>
+
+      <!-- Header input -->
+      <section class="card">
+        <label for="headerNamaLengkap">Nama Lengkap</label>
+        <input
+          id="headerNamaLengkap"
+          type="text"
+          placeholder="Nama Lengkap Ketua"
+        />
+        <label for="headerNamaKelompok" style="margin-top: 8px"
+          >Nama Kelompok</label
+        >
+        <input id="headerNamaKelompok" type="text" placeholder="Kelompok 12" />
+
+        <div class="actions">
+          <button id="resetAllBtn" class="btn-danger" style="display: none">
+            Reset Semua
+          </button>
+          <button id="printBtn" class="btn-secondary">🖨️ Print</button>
+        </div>
+      </section>
+
+      <!-- Anggota -->
+      <section id="members"></section>
+    </div>
+
+    <template id="memberTemplate">
+      <article class="member" data-id="">
+        <div class="thumb"><img class="hidden" /><small>foto</small></div>
+        <div class="member-info">
+          <div>
+            <input
+              type="text"
+              data-field="namaLengkap"
+              placeholder="Nama Lengkap"
+            />
+          </div>
+          <div>
+            <input
+              type="text"
+              data-field="namaPanggilan"
+              placeholder="Nama Panggilan"
+            />
+          </div>
+          <div>
+            <input type="text" data-field="kotaAsal" placeholder="Kota Asal" />
+          </div>
+          <div>
+            <input
+              type="text"
+              data-field="programStudi"
+              placeholder="Program Studi"
+            />
+          </div>
+        </div>
+        <input
+          type="file"
+          class="file-input"
+          data-field="foto"
+          accept="image/*"
+        />
+        <!-- <button type="button" class="trash">🗑️ Hapus</button> -->
+      </article>
+    </template>
+    <style>
+      .member .thumb img {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #fff;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "jtiPrastudiV1";
+        const membersEl = document.getElementById("members");
+        const tmpl = document.getElementById("memberTemplate");
+        const resetBtn = document.getElementById("resetAllBtn");
+        const printBtn = document.getElementById("printBtn");
+        const headerNamaLengkap = document.getElementById("headerNamaLengkap");
+        const headerNamaKelompok =
+          document.getElementById("headerNamaKelompok");
+        const printNamaLengkap = document.getElementById("print-nama-lengkap");
+        const printNamaKelompok = document.getElementById(
+          "print-nama-kelompok"
+        );
+
+        let state = {
+          header: { namaLengkap: "", namaKelompok: "" },
+          members: [],
+        };
+
+        const uid = () =>
+          crypto.randomUUID?.() || "id-" + Math.random().toString(36).slice(2);
+
+        function save() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function load() {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          try {
+            state = JSON.parse(raw) || state;
+          } catch {}
+        }
+
+        async function fileToDataUrl(file) {
+          return new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = () => rej();
+            r.readAsDataURL(file);
+          });
+        }
+
+        function render() {
+          headerNamaLengkap.value = state.header.namaLengkap;
+          headerNamaKelompok.value = state.header.namaKelompok;
+          printNamaLengkap.textContent = state.header.namaLengkap;
+          printNamaKelompok.textContent = state.header.namaKelompok;
+
+          membersEl.innerHTML = "";
+
+          state.members.forEach((m) => {
+            const node = tmpl.content.firstElementChild.cloneNode(true);
+            node.dataset.id = m.id;
+
+            const img = node.querySelector("img");
+            const small = node.querySelector("small");
+
+            // Reset state untuk gambar
+            img.classList.add("hidden");
+            small.style.display = "block";
+
+            if (m.fotoDataUrl) {
+              img.src = m.fotoDataUrl;
+              img.classList.remove("hidden");
+              small.style.display = "none";
+              img.onclick = () => window.open(m.fotoDataUrl, "_blank");
+            }
+
+            // Set nilai input
+            node.querySelector('[data-field="namaLengkap"]').value =
+              m.namaLengkap || "";
+            node.querySelector('[data-field="namaPanggilan"]').value =
+              m.namaPanggilan || "";
+            node.querySelector('[data-field="kotaAsal"]').value =
+              m.kotaAsal || "";
+            node.querySelector('[data-field="programStudi"]').value =
+              m.programStudi || "";
+
+            // Event listener untuk input teks
+            node.querySelectorAll('input[type="text"]').forEach((inp) => {
+              inp.oninput = (e) => {
+                m[inp.dataset.field] = e.target.value;
+                save();
+              };
+            });
+
+            // Event listener untuk upload foto
+            node.querySelector('[data-field="foto"]').onchange = async (e) => {
+              const f = e.target.files[0];
+              if (!f) return;
+
+              try {
+                m.fotoDataUrl = await fileToDataUrl(f);
+                img.src = m.fotoDataUrl;
+                img.classList.remove("hidden");
+                small.style.display = "none";
+                save();
+              } catch (error) {
+                // alert("Gagal memuat gambar. Silakan coba lagi.");
+                console.error("Error loading image:", error);
+              }
+            };
+
+            membersEl.appendChild(node);
+          });
+        }
+
+        // Event handler untuk tombol reset
+        resetBtn.onclick = () => {
+          if (confirm("Hapus semua data termasuk foto?")) {
+            state = {
+              header: { namaLengkap: "", namaKelompok: "" },
+              members: Array.from({ length: 100 }, () => ({
+                id: uid(),
+                namaLengkap: "",
+                namaPanggilan: "",
+                kotaAsal: "",
+                programStudi: "",
+                fotoDataUrl: "",
+              })),
+            };
+            localStorage.removeItem(STORAGE_KEY);
+            render();
+          }
+        };
+
+        // Event handler untuk input header
+        headerNamaLengkap.oninput = (e) => {
+          state.header.namaLengkap = e.target.value;
+          printNamaLengkap.textContent = e.target.value;
+          save();
+        };
+
+        headerNamaKelompok.oninput = (e) => {
+          state.header.namaKelompok = e.target.value;
+          printNamaKelompok.textContent = e.target.value;
+          save();
+        };
+
+        printBtn.onclick = () => window.print();
+
+        // Inisialisasi
+        load();
+
+        // Jika tidak ada data atau jumlah anggota tidak 100, buat 100 form
+        if (!state.members || state.members.length !== 100) {
+          state.members = Array.from({ length: 100 }, () => ({
+            id: uid(),
+            namaLengkap: "",
+            namaPanggilan: "",
+            kotaAsal: "",
+            programStudi: "",
+            fotoDataUrl: "",
+          }));
+          save();
+        }
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
